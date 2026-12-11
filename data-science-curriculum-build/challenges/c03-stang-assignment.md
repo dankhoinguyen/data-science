@@ -1,6 +1,6 @@
 Aluminum Data
 ================
-(Your name here)
+Dan Khoi Nguyen
 2020-
 
 - [Grading Rubric](#grading-rubric)
@@ -323,8 +323,8 @@ df_stang_long %>% summary()
 - What thicknesses were tested?
   - 0.022, 0.032, 0.064, 0.081 in
 - (Write your own question here)
-  - Why are these the thicknessess that were tested, what makes these
-    special or is there no specific reason?
+  - What affects the stiffness of the plate, the thickness or the
+    direction of the testing
 
 ## Visualize
 
@@ -336,8 +336,7 @@ df_stang_long %>% summary()
 ## TASK: Investigate your question from q1 here
 df_stang_long %>%
   ggplot(aes(x = as_factor(thick), y = E)) +
-  geom_boxplot() +
-  geom_jitter(width = 0.1)
+  geom_boxplot()
 ```
 
 ![](c03-stang-assignment_files/figure-gfm/q3-task-1.png)<!-- -->
@@ -346,9 +345,9 @@ df_stang_long %>%
 
 - (Address your question from q1 here)
   - This graph shows that the thickness changes the stiffness and not
-    the direction. I can make this deduction because the 0.081 thickness
-    plat is 5% less than the others, which introduces the continuity
-    error, meaning it can’t be uniform.
+    the direction. I can make this deduction because The 0.081 in plates
+    came out about 5% less stiff than everything thinner, with no
+    overlap
 
 ### **q4** Consider the following statement:
 
@@ -377,11 +376,13 @@ df_stang_long %>%
 - Does this graph support or contradict the claim above?
   - This graph supports because it still shows the clumping of the 0.081
     thickness plate, and how that is an outlier compared to the other
-    points.
+    points, similiar to the box plot.
 - Is this evidence *conclusive* one way or another?
-  - I would say it is not conclusive. Despite the continuity error that
-    rises that there is a correlation, but there is not an explanation
-    from this graph that explains why.
+  - I would say it is not conclusive. There could have been external
+    factors such as the 0.081 plates all came from the same batch,
+    making the plates softer, or manufacturing errors. Textbooks also
+    say E is intensive, meaning it shouldn’t depend on amount of
+    material and this contradicts that.
 
 # References
 
