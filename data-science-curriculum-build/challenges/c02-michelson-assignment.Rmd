@@ -1,7 +1,7 @@
 ---
 title: "Michelson Speed-of-light Measurements"
-author: "(Your name here)"
-date: 2020-
+author: "Dan Khoi Nguyen"
+date: 9/16/27
 output: 
   github_document:
     toc: true
@@ -85,7 +85,13 @@ df_michelson %>% glimpse()
 
 ```{r q1-task}
 ## TODO: Compute summaries
-df_q1 <- NA
+df_q1 <- df_michelson %>%
+  group_by(Distinctness) %>%
+  summarize(
+    n = n(),
+    MeanVelocity = mean(Velocity)
+  )
+
 df_q1 %>%
   arrange(desc(Distinctness)) %>%
   knitr::kable()
@@ -93,9 +99,9 @@ df_q1 %>%
 
 **Observations**:
 - Write your observations here!
-  - (Your response here)
+  - I can see that the measurements that are either 3 and 2 distinctness are closer to each other than compared to the 1 distinctness. There are a high and close amount of n values and the mean velocity is rounded to the same km/s.
 - Why might your table differ from Michelson's?
-  - (Your response here)
+  - This table calculates the raw data to get the mean velocities, it seems that Michelson’s data rounded the means to the nearest 10km/s.
 
 The `Velocity` values in the dataset are the speed of light *in air*; Michelson
 introduced a couple of adjustments to estimate the speed of light in a vacuum.
@@ -108,7 +114,8 @@ observations in the dataset.
 
 ```{r q2-task}
 ## TODO: Adjust the data, assign to df_q2
-df_q2 <- NA
+df_q2 <- df_michelson %>%
+  mutate(VelocityVacuum = Velocity + 92)
 
 df_q2
 ```
@@ -137,13 +144,22 @@ problems uncertainty includes some amount of human judgment.[2]
 ```{r q3-task}
 ## TODO: Compare Michelson's estimate and error against the true value
 ## Your code here!
+
+
+true_error <- LIGHTSPEED_MICHELSON - LIGHTSPEED_VACUUM
+
+true_error
+
+LIGHTSPEED_PM
+
+abs(true_error) > LIGHTSPEED_PM
 ```
 
 **Observations**:
 - Is Michelson's estimate of the error (his uncertainty) greater or less than the true error?
-  - (Your response here)
+  - His estimate was around 51km/s which is about 100km/s less than the true error of 151.542km/s
 - Make a quantitative comparison between Michelson's uncertainty and his error.
-  - (Your response here)
+  - Michelson’s error was around 3 times smaller than the actual true error. This means his true error did not fall into the range he initially thought.
 
 The following plot shows all of Michelson's data as a [control chart](https://en.wikipedia.org/wiki/Control_chart); this sort of plot is common in manufacturing, where it is used to help determine if a manufacturing process is under [statistical control](https://en.wikipedia.org/wiki/Statistical_process_control). Each dot is one of Michelson's measurements, and the grey line connects the mean taken for each day. The same plot also shows simulated data using a probability model. We'll get into statistics later in the course; for now, let's focus on understanding what real and simulated data tend to look like.
 
@@ -208,15 +224,47 @@ df_q2 %>%
 
 **Observations**:
 Similarities
-- (your responses here)
+- The velocity(in vacuum) values for both graphs span around the same values.
+- The mean line hovers around the dotted line that represents LIGHTSPEED_MICHELSON
+- Both graphs have fluctuation and are not a simple straight line 
+
 Differences
-- (your responses here)
+- In the real graph points measured on the same day are more clustered together while the simulated graph has points spread out more vertically by day, this makes sense because real data would have similar entries on the same day due to real conditions and bias while simulated data has variation implemented into it
+- The central line fluctuates higher around the first days in the real grapg and towards the last days for the simulated graph
 
 ### __q5__ You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson's estimate and `LIGHTSPEED_VACUUM`?
+
+```{r}
+## VelocityVacuum vs Temp
+df_q2 %>%
+  ggplot(aes(x = Temp, y = VelocityVacuum)) +
+  geom_point() +
+  geom_smooth()
+```
+
+```{r}
+## VelocityVacuum vs Distinctness
+df_q2 %>%
+  ggplot(aes(x = Distinctness, y = VelocityVacuum)) +
+  geom_boxplot()
+```
+
+```{r}
+## VelocityVacuum vs Date
+df_q2 %>%
+  ggplot(aes(x = Date, y = VelocityVacuum)) +
+  geom_point() +
+  geom_smooth()
+```
+
 
 **Observations**:
 
 - Make sure to record observations on your graphs!
+ - I do not think there are other patterns to help explain the difference.
+ - The velocity over temperature graph is not a straight line which shows the +92 correction was not enough
+ - The velocity against distinctness graph shows a wide spread and median for the poor distinctness which highlights the error tied to Michelsons observed readings not just noise
+ - The velocity against time shows a curved trend line which indicates slight bias and external factors outside of Michelsons control
 
 
 

@@ -1,7 +1,7 @@
 Michelson Speed-of-light Measurements
 ================
 Dan Khoi Nguyen
-9/16/26
+9/16/27
 
 - [Grading Rubric](#grading-rubric)
   - [Individual](#individual)
@@ -224,6 +224,8 @@ human judgment.\[2\]
 
 ``` r
 ## TODO: Compare Michelson's estimate and error against the true value
+## Your code here!
+
 
 true_error <- LIGHTSPEED_MICHELSON - LIGHTSPEED_VACUUM
 
@@ -332,16 +334,17 @@ df_q2 %>%
 ![](c02-michelson-assignment_files/figure-gfm/q4-cf-real-simulated-1.png)<!-- -->
 
 **Observations**: Similarities - The velocity(in vacuum) values for both
-graphs span around the same values. - The central line hovers around the
+graphs span around the same values. - The mean line hovers around the
 dotted line that represents LIGHTSPEED_MICHELSON - Both graphs have
-fluctuation and are not a simple straight line Differences - In the real
-graph points measured on the same day are more clustered together while
-the simulated graph has points spread out more vertically by day, this
-makes sense because real data would have similar entries on the same day
-due to real conditions and bias while simulated data has variation
-implemented into it - The central line fluctuates higher around the
-first days in the real grapg and towards the last days for the simulated
-graph
+fluctuation and are not a simple straight line
+
+Differences - In the real graph points measured on the same day are more
+clustered together while the simulated graph has points spread out more
+vertically by day, this makes sense because real data would have similar
+entries on the same day due to real conditions and bias while simulated
+data has variation implemented into it - The central line fluctuates
+higher around the first days in the real grapg and towards the last days
+for the simulated graph
 
 ### **q5** You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson’s estimate and `LIGHTSPEED_VACUUM`?
 
@@ -381,6 +384,8 @@ df_q2 %>%
 **Observations**:
 
 - Make sure to record observations on your graphs!
+- I do not think there are other patterns to help explain the
+  difference.
 - The velocity over temperature graph is not a straight line which shows
   the +92 correction was not enough
 - The velocity against distinctness graph shows a wide spread and median
