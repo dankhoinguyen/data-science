@@ -168,10 +168,12 @@ is Gram positive or negative.
 ``` r
 # WRITE YOUR CODE HERE
 df_long %>%
+  mutate(bacteria = fct_reorder(bacteria, log10(mic), .fun = mean)) %>%
   ggplot(aes(x = antibiotic, y = bacteria, fill = mic)) +
   geom_tile() +
   scale_fill_viridis_c(trans = "log10") +
-  facet_grid(gram ~ ., scales = "free_y", space = "free_y")
+  facet_grid(gram ~ ., scales = "free_y", space = "free_y") +
+  labs(fill = "MIC (µg/mL)")
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.1-1.png)<!-- -->
@@ -189,11 +191,13 @@ your other visuals.
 ``` r
 # WRITE YOUR CODE HERE
 df_long %>%
+  mutate(bacteria = fct_reorder(bacteria, log10(mic), .fun = mean)) %>%
   ggplot(aes(x = mic, y = bacteria, color = antibiotic)) +
   geom_vline(xintercept = 0.1, linetype = "dashed") +
   geom_point(size = 2) +
   scale_x_log10() +
-  facet_grid(gram ~ ., scales = "free_y", space = "free_y")
+  facet_grid(gram ~ ., scales = "free_y", space = "free_y") +
+  labs(x = "MIC (µg/mL, log scale)")
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.2-1.png)<!-- -->
@@ -214,7 +218,13 @@ df_antibiotics %>%
   geom_point(size = 2) +
   geom_text_repel(aes(label = bacteria), size = 3) +
   scale_x_log10() +
-  scale_y_log10()
+  scale_y_log10() +
+  labs(
+    title = "Penicillin vs. streptomycin effectiveness by bacterium",
+    x = "Penicillin MIC (µg/mL, log scale)",
+    y = "Streptomycin MIC (µg/mL, log scale)",
+    color = "Gram stain"
+  )
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.3-1.png)<!-- -->
@@ -231,10 +241,12 @@ your other visuals.
 ``` r
 # WRITE YOUR CODE HERE
 df_long %>%
+  mutate(antibiotic = fct_reorder(antibiotic, log10(mic), .fun = mean)) %>%
   ggplot(aes(x = antibiotic, y = mic, group = bacteria, color = gram)) +
   geom_line() +
   geom_point() +
-  scale_y_log10()
+  scale_y_log10() +
+  labs(y = "MIC (µg/mL, log scale)")
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.4-1.png)<!-- -->
@@ -253,8 +265,15 @@ your other visuals.
 df_long %>%
   group_by(bacteria, gram) %>%
   summarize(n_effective = sum(mic <= 0.1), .groups = "drop") %>%
-  ggplot(aes(x = n_effective, y = reorder(bacteria, n_effective), fill = gram)) +
-  geom_col()
+  mutate(bacteria = fct_reorder(bacteria, n_effective)) %>%
+  ggplot(aes(x = n_effective, y = bacteria, fill = gram)) +
+  geom_col() +
+  labs(
+    title = "Number of effective antibiotics per bacterium",
+    x = "Antibiotics with MIC ≤ 0.1 µg/mL (out of 3)",
+    y = NULL,
+    fill = "Gram stain"
+  )
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.5-1.png)<!-- -->

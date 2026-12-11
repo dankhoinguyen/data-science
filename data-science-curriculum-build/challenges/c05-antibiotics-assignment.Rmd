@@ -1,7 +1,7 @@
 ---
 title: "Antibiotics"
-author: "(Your name here)"
-date: 2020-
+author: "Dan Khoi Nguyen"
+date: 10/8/2005
 output:
   github_document
 ---
@@ -55,6 +55,14 @@ filename <- "./data/antibiotics.csv"
 ## Load the data
 df_antibiotics <- read_csv(filename)
 df_antibiotics %>% knitr::kable()
+
+df_long <-
+  df_antibiotics %>%
+  pivot_longer(
+    cols = c(penicillin, streptomycin, neomycin),
+    names_to = "antibiotic",
+    values_to = "mic"
+  )
 ```
 
 # Visualization
@@ -76,6 +84,13 @@ In this visual you must show *all three* effectiveness values for *all 16 bacter
 
 ```{r q1.1}
 # WRITE YOUR CODE HERE
+df_long %>%
+  mutate(bacteria = fct_reorder(bacteria, log10(mic), .fun = mean)) %>%
+  ggplot(aes(x = antibiotic, y = bacteria, fill = mic)) +
+  geom_tile() +
+  scale_fill_viridis_c(trans = "log10") +
+  facet_grid(gram ~ ., scales = "free_y", space = "free_y") +
+  labs(fill = "MIC (µg/mL)")
 ```
 
 #### Visual 2 (All variables)
@@ -86,6 +101,14 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.2}
 # WRITE YOUR CODE HERE
+df_long %>%
+  mutate(bacteria = fct_reorder(bacteria, log10(mic), .fun = mean)) %>%
+  ggplot(aes(x = mic, y = bacteria, color = antibiotic)) +
+  geom_vline(xintercept = 0.1, linetype = "dashed") +
+  geom_point(size = 2) +
+  scale_x_log10() +
+  facet_grid(gram ~ ., scales = "free_y", space = "free_y") +
+  labs(x = "MIC (µg/mL, log scale)")
 ```
 
 #### Visual 3 (Some variables)
@@ -96,6 +119,18 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.3}
 # WRITE YOUR CODE HERE
+df_antibiotics %>%
+  ggplot(aes(x = penicillin, y = streptomycin, color = gram)) +
+  geom_point(size = 2) +
+  geom_text_repel(aes(label = bacteria), size = 3) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    title = "Penicillin vs. streptomycin effectiveness by bacterium",
+    x = "Penicillin MIC (µg/mL, log scale)",
+    y = "Streptomycin MIC (µg/mL, log scale)",
+    color = "Gram stain"
+  )
 ```
 
 #### Visual 4 (Some variables)
@@ -106,6 +141,13 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.4}
 # WRITE YOUR CODE HERE
+df_long %>%
+  mutate(antibiotic = fct_reorder(antibiotic, log10(mic), .fun = mean)) %>%
+  ggplot(aes(x = antibiotic, y = mic, group = bacteria, color = gram)) +
+  geom_line() +
+  geom_point() +
+  scale_y_log10() +
+  labs(y = "MIC (µg/mL, log scale)")
 ```
 
 #### Visual 5 (Some variables)
@@ -116,6 +158,18 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.5}
 # WRITE YOUR CODE HERE
+df_long %>%
+  group_by(bacteria, gram) %>%
+  summarize(n_effective = sum(mic <= 0.1), .groups = "drop") %>%
+  mutate(bacteria = fct_reorder(bacteria, n_effective)) %>%
+  ggplot(aes(x = n_effective, y = bacteria, fill = gram)) +
+  geom_col() +
+  labs(
+    title = "Number of effective antibiotics per bacterium",
+    x = "Antibiotics with MIC ≤ 0.1 µg/mL (out of 3)",
+    y = NULL,
+    fill = "Gram stain"
+  )
 ```
 
 ### __q2__ Assess your visuals
@@ -132,11 +186,14 @@ There are **two questions** below; use your five visuals to help answer both Gui
 
 *Observations*
 - What is your response to the question above?
-  - (Write your response here)
+  - The three drugs have different effectiveness.
+  - Penicillin is very effective on most gram positive bacteria, given MICS way below 0.1
+  - Streptomycin is less effective and more moderate and works on most gram negative bacteria with mic in the hundreds
+  -Neomycin is varied in effectiveness, tt works well on staphylococcus, salmonella, and several gram negative bacteria, but it does not work on streptococcus
 - Which of your visuals above (1 through 5) is **most effective** at helping to answer this question?
-  - (Write your response here)
+  - Visual 2
 - Why?
-  - (Write your response here)
+  - It shows the exact MIC values on a shared log axis for all three drugs at the same time. Bacteria are named and grouped by Gram stain, so you can see which points fall below 0.1
 
 #### Guiding Question 2
 
@@ -146,11 +203,11 @@ In 1974 *Diplococcus pneumoniae* was renamed *Streptococcus pneumoniae*, and in 
 
 *Observations*
 - What is your response to the question above?
-  - (Write your response here)
+  - Its  response matches streptococcus, which is not expected for separate genus. Since bacteria are grouped by traits like antibiotic resistance, this similarity explains the reclassifying as streptococcus
 - Which of your visuals above (1 through 5) is **most effective** at helping to answer this question?
-  - (Write your response here)
+  - Visual 3
 - Why?
-  - (Write your response here)
+  - D. pneumoniae lands right next to the streptococcus points, which makes the similarity most visiable
 
 
 # References
