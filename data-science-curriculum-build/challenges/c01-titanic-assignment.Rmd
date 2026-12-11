@@ -52,7 +52,7 @@ df_titanic <- as_tibble(Titanic)
 
 ```{r q1-task}
 ## TASK: Perform a `glimpse` of df_titanic
-summary(df_titanic)
+glimpse(df_titanic)
 ```
 
 **Observations**:
@@ -73,7 +73,7 @@ df_titanic %>% summarize(total = sum(n))
 - Are there any differences?
   - On the wikipedia, it is listed that 2208 souls were on board and the data set has only 2201, which is a 7 count difference.
 - If yes, what might account for those differences?
-  - My guess to why there is a difference is due to the time this took place. Back in 1912 accounting for people with the limited technology of the time might have been more diffucult. I also think that with any tragedy, the true and exact count of people is never perfectly accurate.
+  - My guess to why there is a difference is due to the time this took place. Back in 1912 accounting for people with the limited technology of the time might have been more difficult. For instance the crew of the Titanic could have written down names incorrectly, maybe there were multiple people with the same name, or maybe there could have been stowaways on the ship.
   - ...
 
 ### __q3__ Create a plot showing the count of persons who *did* survive, along with aesthetics for `Class` and `Sex`. Document your observations below.
@@ -144,8 +144,8 @@ df_prop %>%
 **Observations**:
 
 - (Write your observations here.)
-- If you saw something *fishy* in q4 above, use your new plot to explain the fishy-ness.
   - Here the plot shows the proportion y axis correctly. The proportions now max at 1 which shows the percentage of survivors correctly.
+  - In this plot, the children and adult passengers are shown separately
 
 # Notes
 <!-- -------------------------------------------------- -->
