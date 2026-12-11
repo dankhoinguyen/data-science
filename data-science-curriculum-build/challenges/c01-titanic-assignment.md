@@ -102,23 +102,16 @@ df_titanic <- as_tibble(Titanic)
 
 ``` r
 ## TASK: Perform a `glimpse` of df_titanic
-summary(df_titanic)
+glimpse(df_titanic)
 ```
 
-    ##     Class               Sex                Age              Survived        
-    ##  Length:32          Length:32          Length:32          Length:32         
-    ##  Class :character   Class :character   Class :character   Class :character  
-    ##  Mode  :character   Mode  :character   Mode  :character   Mode  :character  
-    ##                                                                             
-    ##                                                                             
-    ##                                                                             
-    ##        n         
-    ##  Min.   :  0.00  
-    ##  1st Qu.:  0.75  
-    ##  Median : 13.50  
-    ##  Mean   : 68.78  
-    ##  3rd Qu.: 77.00  
-    ##  Max.   :670.00
+    ## Rows: 32
+    ## Columns: 5
+    ## $ Class    <chr> "1st", "2nd", "3rd", "Crew", "1st", "2nd", "3rd", "Crew", "1s…
+    ## $ Sex      <chr> "Male", "Male", "Male", "Male", "Female", "Female", "Female",…
+    ## $ Age      <chr> "Child", "Child", "Child", "Child", "Child", "Child", "Child"…
+    ## $ Survived <chr> "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "…
+    ## $ n        <dbl> 0, 0, 35, 0, 0, 0, 17, 0, 118, 154, 387, 670, 4, 13, 89, 3, 5…
 
 **Observations**:
 
@@ -146,9 +139,10 @@ df_titanic %>% summarize(total = sum(n))
 - If yes, what might account for those differences?
   - My guess to why there is a difference is due to the time this took
     place. Back in 1912 accounting for people with the limited
-    technology of the time might have been more diffucult. I also think
-    that with any tragedy, the true and exact count of people is never
-    perfectly accurate.
+    technology of the time might have been more difficult. For instance
+    the crew of the Titanic could have written down names incorrectly,
+    maybe there were multiple people with the same name, or maybe there
+    could have been stowaways on the ship.
   - …
 
 ### **q3** Create a plot showing the count of persons who *did* survive, along with aesthetics for `Class` and `Sex`. Document your observations below.
@@ -260,10 +254,9 @@ df_prop %>%
 **Observations**:
 
 - (Write your observations here.)
-- If you saw something *fishy* in q4 above, use your new plot to explain
-  the fishy-ness.
   - Here the plot shows the proportion y axis correctly. The proportions
     now max at 1 which shows the percentage of survivors correctly.
+  - In this plot, the children and adult passengers are shown separately
 
 # Notes
 
