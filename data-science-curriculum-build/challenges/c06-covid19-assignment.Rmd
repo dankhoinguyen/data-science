@@ -340,6 +340,8 @@ df_normalized %>%
   - The top counties by 100k values are extreme outliers
   - Many of the top counties should have small populations so data can be noisy
   - Some top 10 cases counties may exceed 100000 cases per 100000
+  - When comparing the mean counts from q6 to the counts now, I can see that within the top 10 counties, the cases and deaths per 100k is significantly higher than the averages.
+  - The lowest out of the top 10 casses_per100k is still 49817.03 which is still more than double the average.
 - When did these "largest values" occur?
   - At the most recent date in the data
 
@@ -381,24 +383,7 @@ df_normalized %>%
 These data get a little busy, so it's helpful to know a few `ggplot` tricks to help with the visualization. Here's an example focused on Massachusetts.
 
 ```{r ma-example}
-## NOTE: No need to change this; just an example
-df_normalized %>%
-  filter(
-    state == "Massachusetts", # Focus on Mass only
-    !is.na(fips), # fct_reorder2 can choke with missing data
-  ) %>%
 
-  ggplot(
-    aes(date, cases_per100k, color = fct_reorder2(county, date, cases_per100k))
-  ) +
-  geom_line() +
-  scale_y_log10(labels = scales::label_number_si()) +
-  scale_color_discrete(name = "County") +
-  theme_minimal() +
-  labs(
-    x = "Date",
-    y = "Cases (per 100,000 persons)"
-  )
 ```
 
 *Tricks*:
