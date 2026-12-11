@@ -1,7 +1,7 @@
 ---
 title: "Gapminder"
-author: "(Your name here)"
-date: 2020-
+author: "Dan Khoi Nguyen"
+date: 10/1/26
 output:
   github_document:
     toc: true
@@ -57,11 +57,14 @@ dataset?
 
 ```{r q0-task}
 ## TASK: Do your "first checks" here!
+## TASK: Do your "first checks" here!
+gapminder %>% glimpse()
+gapminder %>% summary()
 ```
 
 **Observations**:
 
-- Write all variable names here
+- country, continent, year, lifeExp, pop, gdpPercap
 
 ### __q1__ Determine the most and least recent years in the `gapminder` dataset.
 
@@ -69,8 +72,8 @@ dataset?
 
 ```{r q1-task}
 ## TASK: Find the largest and smallest values of `year` in `gapminder`
-year_max <- NA_real_
-year_min <- NA_real_
+year_max <- gapminder %>% pull(year) %>% max()
+year_min <- gapminder %>% pull(year) %>% min()
 ```
 
 Use the following test to check your work.
@@ -96,26 +99,38 @@ You may encounter difficulties in visualizing these data; if so document your ch
 
 ```{r q2-task}
 ## TASK: Create a visual of gdpPercap vs continent
+gapminder %>%
+  filter(year == year_min) %>%
+  ggplot(aes(x = continent, y = gdpPercap)) +
+  geom_violin() +
+  geom_boxplot(width = 0.2, alpha = 0.6) +
+  scale_y_log10()
 ```
 
 **Observations**:
 
-- Write your observations here
+- Africa has the lowest gdp per capita as most of the countries there are clustered around 1e+03. The Americas and Europe have more similar clustering compared to the other continents, with Europe having a low outlier and Americas having 2 high outliers. Asia is the largest spread by country as well as a massive outlier way higher than any other country.
 
 **Difficulties & Approaches**:
 
-- Write your challenges and your approach to solving them
+- Some things that I notice are that Oceania only has 2 countries in it, which make it harder to compare to the other continents. This approach however, still shows their relevance and connection to the other continents. I also struggled with the outliers, which I had to use the log function to fit everything onto the graph.
 
 ### __q3__ You should have found *at least* three outliers in q2 (but possibly many more!). Identify those outliers (figure out which countries they are).
 
 ```{r q3-task}
 ## TASK: Identify the outliers from q2
+gapminder %>%
+  filter(year == year_min) %>%
+  group_by(continent) %>%
+  filter(gdpPercap > quantile(gdpPercap, 0.75) + 3 * IQR(gdpPercap)) %>%
+  arrange(desc(gdpPercap)) %>%
+  select(country, continent, gdpPercap)
 ```
 
 **Observations**:
 
 - Identify the outlier countries from q2
-  - (Your response here)
+  - Differing from what I saw in q2, the outliers here also include the low outliers from Africa which the graph smushes a little making it harder to tell. The extreme outlier is from Kuwait in Asia, the others are Canada and US from Americas, and South Africa and Gabon from Africa.
 
 *Hint*: For the next task, it's helpful to know a ggplot trick we'll learn in an upcoming exercise: You can use the `data` argument inside any `geom_*` to modify the data that will be plotted *by that geom only*. For instance, you can use this trick to filter a set of points to label:
 
@@ -139,11 +154,24 @@ gapminder %>%
 
 ```{r q4-task}
 ## TASK: Create a visual of gdpPercap vs continent
+outlier_countries <- c("Kuwait", "United States", "Canada", "South Africa", "Gabon")
+
+gapminder %>%
+  filter(year %in% c(year_min, year_max)) %>%
+  ggplot(aes(continent, gdpPercap)) +
+  geom_boxplot() +
+  geom_point(
+    data = . %>% filter(country %in% outlier_countries),
+    mapping = aes(color = country),
+    size = 2
+  ) +
+  scale_y_log10() +
+  facet_wrap(~ year)
 ```
 
 **Observations**:
 
-- Write your observations here
+- Kuwait since 1952 has always been an outlier, but it has decreased over the years and is closer to the rest of the Asian countries by 2007. Canada and the US seem to have both grown in gdpPercap since 1952 as well as South Africa and Gabon.
 
 # Your Own EDA
 <!-- -------------------------------------------------- -->
@@ -152,22 +180,46 @@ Now it's your turn! We just went through guided EDA considering the GDP per capi
 
 ### __q5__ Create *at least* three new figures below. With each figure, try to pose new questions about the data.
 
+Do countries with a higher GDP per capita tend to have longer life expectancy?
+
 ```{r q5-task1}
 ## TASK: Your first graph
+gapminder %>%
+  ggplot(aes(x = gdpPercap, y = lifeExp)) +
+  geom_point(alpha = 0.3) +
+  scale_x_log10()
 ```
 
-- (Your notes and observations here)
+- This graph looks at life expectancy against gdpPercap. The graph shows an almost linear rise, showing that the higher the income the longer people live. Which makes sense in human context.
+- 
+
+Do continents live longer today than in 1952? How does the life expectancy in different continents change over time!
 
 ```{r q5-task2}
 ## TASK: Your second graph
+gapminder %>%
+  group_by(year, continent) %>%
+  summarize(mean_lifeExp = mean(lifeExp)) %>%
+  ggplot(aes(x = year, y = mean_lifeExp, color = continent)) +
+  geom_line()
 ```
 
-- (Your notes and observations here)
+- This second graph also looks at life expentacy, but instead it is now looking at how the life expectancy changed over time. The graph shows a steady increase for every country except for Africa which had a period of minimal change around 1985-2005. Africa also is seperated from the other countries more.
+
+
+
+How does the population of a country affect it's gdp per capita?
 
 ```{r q5-task3}
 ## TASK: Your third graph
+gapminder %>%
+  filter(year == year_max) %>%
+  ggplot(aes(x = pop, y = gdpPercap)) +
+  geom_point(alpha = 0.4) +
+  scale_x_log10() +
+  scale_y_log10()
 ```
 
-- (Your notes and observations here)
+- This garph shows the gdpPercap against the population sizes of each country. The graph here shows all the points spread out with of course some outliers, however the main takeaway here is that there is no pattern supporting the idea that there is no correlation.
 
 

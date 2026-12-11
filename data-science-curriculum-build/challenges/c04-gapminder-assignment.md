@@ -205,7 +205,8 @@ can.
 gapminder %>%
   filter(year == year_min) %>%
   ggplot(aes(x = continent, y = gdpPercap)) +
-  geom_jitter(width = 0.2, alpha = 0.6) +
+  geom_violin() +
+  geom_boxplot(width = 0.2, alpha = 0.6) +
   scale_y_log10()
 ```
 
@@ -323,6 +324,9 @@ the relationship between variables, or something else entirely.
 
 ### **q5** Create *at least* three new figures below. With each figure, try to pose new questions about the data.
 
+Do countries with a higher GDP per capita tend to have longer life
+expectancy?
+
 ``` r
 ## TASK: Your first graph
 gapminder %>%
@@ -336,6 +340,10 @@ gapminder %>%
 - This graph looks at life expectancy against gdpPercap. The graph shows
   an almost linear rise, showing that the higher the income the longer
   people live. Which makes sense in human context.
+- 
+
+Do continents live longer today than in 1952? How does the life
+expectancy in different continents change over time!
 
 ``` r
 ## TASK: Your second graph
@@ -360,6 +368,8 @@ gapminder %>%
   a steady increase for every country except for Africa which had a
   period of minimal change around 1985-2005. Africa also is seperated
   from the other countries more.
+
+How does the population of a country affect it’s gdp per capita?
 
 ``` r
 ## TASK: Your third graph
