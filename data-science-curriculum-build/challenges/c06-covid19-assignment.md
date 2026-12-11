@@ -594,6 +594,11 @@ df_normalized %>%
   - Many of the top counties should have small populations so data can
     be noisy
   - Some top 10 cases counties may exceed 100000 cases per 100000
+  - When comparing the mean counts from q6 to the counts now, I can see
+    that within the top 10 counties, the cases and deaths per 100k is
+    significantly higher than the averages.
+  - The lowest out of the top 10 casses_per100k is still 49817.03 which
+    is still more than double the average.
 - When did these “largest values” occur?
   - At the most recent date in the data
 
