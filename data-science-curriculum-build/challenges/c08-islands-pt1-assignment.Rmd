@@ -127,7 +127,7 @@ print("Very good!")
 - What last name is most prevalent in `df_sample_seq`?
   - Sorenson
 - Is this sample representative of *all* houses in Helvig? Why or why not?
-  - No because this only covers the first 25 houses
+  - No, this sample is not representative of all houses in Helvig. It is a sequential sample, only covering the first 25 houses out of 536, which is under 5% of the total homes in Helvig. Houses close together might be related to one another, friends and family, which could skew the data. It would be better to have a random sample from all the houses in Helvig.
 
 In the exercises, we talked about the importance of random sampling. In the previous challenge, we were able to *simulate* a random sample by running a few lines of code. But in the real world, we have to work harder to gather a random sample. We'll do this in two stages: *plan* then *collect*.
 
@@ -348,8 +348,7 @@ df_interval_bootstrap
 - What is highest possible prevalence for your chosen name, based on the confidence interval you constructed?
   - 0.2238806	
 - Note that we used the *random* sample with the bootstrap procedure in this task. Could we use the bootstrap to make a confidence interval using the sequential sample (`df_sample_seq`) that would be representative of all of Helvig? Why or why not?
-  - No
-  - The bootstrap only measures variability in the sample which does not 
+  - No, because the bootstrap only resamples the data we already have, so it measures random sampling variability and cannot fix bias in how the sample was chosen. The sequential sample already takes the first 25 which already can skew the data with friends and family as mentioned before. The bootstrap built on this would still narrow down the data set to this group and not be representative of all Helvig.
 
 ### __q9__ Discover possible measurements
 
