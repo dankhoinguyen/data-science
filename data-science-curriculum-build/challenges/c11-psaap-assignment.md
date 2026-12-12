@@ -270,8 +270,13 @@ df_psaap %>% summarize(across(everything(), ~ sum(is.na(.))))
 
 **Observations**:
 
-- The dataset has one row per simulation
-- Input variables repeat each simluation
+- There are 4 categories the columns fall into, spatial, metadata,
+  input, and output
+- Inputs are constant within the simulation, whichh takes a single value
+  per idx and repeats on every row of that simulation
+- Rows are not independent as rows from the same simulation share the
+  same inputs and correlate along x
+- 
 
 The important variables in this dataset are:
 
@@ -467,7 +472,7 @@ df_psaap %>% summarize(sd_x = sd(x), sd_T_f = sd(T_f))
   - idx is metadata. avg_q, avg_T, and rms_T are outputs. A model using
     them would be invalid
 - Which inputs are *statistically significant*, according to the model?
-  - x, L, w, U_0
+  - x, L, w, U_0, I_0, d_p, c_fp
 - What is the regression coefficient for `x`? What about the regression
   coefficient for `T_f`?
   - x is 1.018
@@ -480,12 +485,16 @@ df_psaap %>% summarize(sd_x = sd(x), sd_T_f = sd(T_f))
   for `x` and `T_f`?
   - x: 1.018 × 0.28 = 0.285
   - T_f: -3.79e-04 × 38.94 = -0.0148
+  - They are inversely related so while x has a small standard deviation
+    of 0.28 and a large coefficient of about 1.018, T_f has a large
+    standard deviation 38.94 and a tiny coefficient of about -0.0004.
 - Note that literally *all* of the inputs above have *some* effect on
   the output `T_norm`; so they are all “significant” in that sense. What
   does this tell us about the limitations of statistical significance
   for interpreting regression coefficients?
-  - A small p value only says an effect is probably not exactly zero, it
-    does not say the effect is large or important
+  - Every input has some real effect on T_norm, so an input that is “not
+    statistically significant” still has an affect. P value doesn’t tell
+    us what inputs matter.
 
 ## Contrasting CI and PI
 
@@ -727,9 +736,9 @@ df_validate %>%
 **Recommendation**:
 
 - How much do you trust your model? Why?
-  - I trust it because enough, it uses only the controllable variables
-    and leaves out others that affect T_norm, so the unexplained
-    variation is lumped into the error
+  - I trust it moderatly because tt only uses four inputs, so the other
+    variation goes into the error, and it is trained on just 20
+    simulations.
 - What kind of interval—confidence or prediction—would you use for this
   task, and why?
   - Prediction intercal becasue it needs to know where T_norm will land
