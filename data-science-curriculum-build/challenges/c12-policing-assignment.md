@@ -370,11 +370,14 @@ df_data %>%
   summarize(arrest_rate = mean(arrest_made), n = n()) %>%
   filter(n > 100) %>%
   ggplot(aes(subject_age, arrest_rate)) +
+  geom_line() +
   geom_point() +
-  geom_smooth()
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = "Subject age (years)",
+    y = "Arrest rate (% of stops ending in arrest)"
+  )
 ```
-
-    ## `geom_smooth()` using method = 'loess' and formula = 'y ~ x'
 
 ![](c12-policing-assignment_files/figure-gfm/unnamed-chunk-2-1.png)<!-- -->
 
@@ -383,14 +386,17 @@ df_data %>%
 df_data %>%
   filter(!is.na(arrest_made), !is.na(subject_sex)) %>%
   group_by(subject_sex) %>%
-  summarize(arrest_rate = mean(arrest_made), n = n())
+  summarize(arrest_rate = mean(arrest_made), n = n()) %>%
+  ggplot(aes(subject_sex, arrest_rate)) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = "Subject sex",
+    y = "Arrest rate (% of stops ending in arrest)"
+  )
 ```
 
-    ## # A tibble: 2 × 3
-    ##   subject_sex arrest_rate       n
-    ##   <fct>             <dbl>   <int>
-    ## 1 male             0.0321 2361589
-    ## 2 female           0.0154 1038114
+![](c12-policing-assignment_files/figure-gfm/unnamed-chunk-2-2.png)<!-- -->
 
 ``` r
 ## Race
@@ -398,12 +404,16 @@ df_data %>%
   filter(!is.na(arrest_made), !is.na(subject_race)) %>%
   group_by(subject_race) %>%
   summarize(arrest_rate = mean(arrest_made), n = n()) %>%
-  ggplot(aes(reorder(subject_race, arrest_rate), arrest_rate)) +
+  ggplot(aes(reorder(subject_race, -arrest_rate), arrest_rate)) +
   geom_col() +
-  coord_flip()
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = "Subject race",
+    y = "Arrest rate (% of stops ending in arrest)"
+  )
 ```
 
-![](c12-policing-assignment_files/figure-gfm/unnamed-chunk-2-2.png)<!-- -->
+![](c12-policing-assignment_files/figure-gfm/unnamed-chunk-2-3.png)<!-- -->
 
 **Observations**:
 
@@ -579,7 +589,10 @@ fit_q8 %>% tidy()
 
 - How does controlling for found contraband affect the `subject_race`
   terms in the model?
-  - Contraband explains part of the gap
+  - After adding contraband, subject_raceblack changed from 0.37972888
+    to -0.05109285 and subject_racehispanic changed from 0.89264703 to
+    0.22051555. THis shows that finding contraband greatly increases the
+    odds of arrest 0.60868910. For both races the rate shrinks.
 - What does the *finding of contraband* tell us about the stop? What
   does it *not* tell us about the stop?
   - It tells us if an arrestable item was actually found but not what
