@@ -76,7 +76,60 @@ library(tidyverse)
 
 ``` r
 library(rsample)
+set.seed
 ```
+
+    ## function (seed, kind = NULL, normal.kind = NULL, sample.kind = NULL) 
+    ## {
+    ##     kinds <- c("Wichmann-Hill", "Marsaglia-Multicarry", "Super-Duper", 
+    ##         "Mersenne-Twister", "Knuth-TAOCP", "user-supplied", "Knuth-TAOCP-2002", 
+    ##         "L'Ecuyer-CMRG", "default")
+    ##     n.kinds <- c("Buggy Kinderman-Ramage", "Ahrens-Dieter", "Box-Muller", 
+    ##         "user-supplied", "Inversion", "Kinderman-Ramage", "default")
+    ##     s.kinds <- c("Rounding", "Rejection", "default")
+    ##     if (length(kind)) {
+    ##         if (!is.character(kind) || length(kind) > 1L) 
+    ##             stop("'kind' must be a character string (RNG to be used).")
+    ##         if (is.na(i.knd <- pmatch(kind, kinds) - 1L)) 
+    ##             stop(gettextf("'%s' is not a valid abbreviation of an RNG", 
+    ##                 kind), domain = NA)
+    ##         if (i.knd == length(kinds) - 1L) 
+    ##             i.knd <- -1L
+    ##     }
+    ##     else i.knd <- NULL
+    ##     if (!is.null(normal.kind)) {
+    ##         if (!is.character(normal.kind) || length(normal.kind) != 
+    ##             1L) 
+    ##             stop(gettextf("'%s' must be a character string", 
+    ##                 "normal.kind"), domain = NA)
+    ##         normal.kind <- pmatch(normal.kind, n.kinds) - 1L
+    ##         if (is.na(normal.kind)) 
+    ##             stop(gettextf("'%s' is not a valid choice", normal.kind), 
+    ##                 domain = NA)
+    ##         if (normal.kind == 0L) 
+    ##             stop("buggy version of Kinderman-Ramage generator is not allowed", 
+    ##                 domain = NA)
+    ##         if (normal.kind == length(n.kinds) - 1L) 
+    ##             normal.kind <- -1L
+    ##     }
+    ##     if (!is.null(sample.kind)) {
+    ##         if (!is.character(sample.kind) || length(sample.kind) != 
+    ##             1L) 
+    ##             stop(gettextf("'%s' must be a character string", 
+    ##                 "sample.kind"), domain = NA)
+    ##         sample.kind <- pmatch(sample.kind, s.kinds) - 1L
+    ##         if (is.na(sample.kind)) 
+    ##             stop(gettextf("'%s' is not a valid choice", sample.kind), 
+    ##                 domain = NA)
+    ##         if (sample.kind == 0L) 
+    ##             warning("non-uniform 'Rounding' sampler used", domain = NA)
+    ##         if (sample.kind == length(s.kinds) - 1L) 
+    ##             sample.kind <- -1L
+    ##     }
+    ##     .Internal(set.seed(seed, i.knd, normal.kind, sample.kind))
+    ## }
+    ## <bytecode: 0x62f5d5c9a328>
+    ## <environment: namespace:base>
 
 *Background*: In 2014, some crazy Quebecois physicists estimated $\pi$
 with a pump-action shotgun\[1,2\]. Their technique was based on the
@@ -197,7 +250,12 @@ square $x \in [0, 1]$ and $y \in [0, 1]$.
 ``` r
 ## TASK: Choose a sample size and generate samples
 n <- 10000 # Choose a sample size
-df_q1 <- tibble(x = runif(n), y = runif(n))# Generate the data
+
+df_q1 <-
+  tibble(
+    x = runif(n),
+    y = runif(n)
+  ) # Generate the data
 ```
 
 Use the following to check that you’ve used the correct variable names.
@@ -317,7 +375,7 @@ df_q3
     ## # A tibble: 1 × 1
     ##   pi_est
     ##    <dbl>
-    ## 1   3.14
+    ## 1   3.15
 
 Use the following to check that you’ve used the correct variable names.
 (NB. This does not check correctness.)
@@ -397,7 +455,7 @@ df_q4 %>%
 
 - What is a range of plausible values, based on the sampling
   distribution you’ve generated?
-  - The graph is a bell graph that centers around 3.15 with a range from
+  - The graph is a bell graph that centers around 3.14 with a range from
     3.1-3.2. A more plausible range where the data peaks is 3.13-3.175
 
 ### **q5** Bootstrap percentile confidence interval
@@ -424,7 +482,7 @@ df_q5
     ## # A tibble: 1 × 2
     ##   pi_lo pi_up
     ##   <dbl> <dbl>
-    ## 1  3.11  3.17
+    ## 1  3.12  3.18
 
 ### **q6** CLT confidence interval
 
@@ -453,13 +511,15 @@ df_q1 %>%
     ## # A tibble: 1 × 4
     ##   pi_est     se pi_lo pi_up
     ##    <dbl>  <dbl> <dbl> <dbl>
-    ## 1   3.14 0.0164  3.11  3.17
+    ## 1   3.15 0.0164  3.12  3.18
 
 **Observations**:
 
 - Does your intervals include the true value of $\pi$?
-  - (Bootstrap CI: yes or no?) yes
-  - (CLT CI: yes or no?) yes
+  - (Bootstrap CI: yes or no?) Yes, the bootstrap confidence interval
+    includes the true value of pi
+  - (CLT CI: yes or no?) Yes, the CLT confidence interval also includes
+    the true value of pi
 - How closely do your bootstrap CI and CLT CI agree?
   - They agree very closely with a difference of only a few thousandths
     at each end
@@ -468,12 +528,18 @@ df_q1 %>%
   for an art project)? Would your estimate of $\pi$ be good enough for
   precisely calculating a trajectory (e.g., sending a rocket into
   orbit)?
-  - The CI is about 0.064 wide or 1%
-  - (Good enough as a rough estimate?) Yes broad enough for rough
-    estimate
-  - (Good enough as a precise estimate?) No
+  - The confidence interval is about 0.064 wide, which is roughly 1% of
+    pi
+  - (Good enough as a rough estimate?) Yes, the interval is narrow
+    enough to estimate an area roughly, similar to buying paint for a
+    room the estimate does not need to be super exact to paint paint the
+    room
+  - (Good enough as a precise estimate?) No, the interval is too wide to
+    calculate a precise trajectory, similar to landing a rocket on the
+    moon the calculations need to be prescise
 - What would be a *valid* way to make your CI more narrow?
-  - Increase the sample size of n
+  - A valid way to make the confidence interval narrower is to increase
+    the sample size n
 
 # References
 
