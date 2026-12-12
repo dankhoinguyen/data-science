@@ -554,13 +554,22 @@ df_data %>%
 
 - What *overall* trend do you see between `SE` and population? Why might
   this trend exist?
-  - Standard error decreases as population increases
-  - Standard error depends on both variability and sample size
-  - More people is more precise
+  - Standard error tends to decrease as county population increases
+  - Standard error depends on the variability in the data and on the
+    sample size, not directly on the population size. A larger
+    population by itself does not make the estimate more precise, but,
+    the ACS surveys a sample that is proportional to the target
+    population, so a county with more people gets more surveyed
+    households. A larger population then leads to a larger ample size n,
+    and a larger n makes the SE smaller.
 - What does this *overall* trend tell you about the relative ease of
   studying small vs large counties?
-  - Small counties are harder to study because their income estimates
-    are noisy with wide intervals
+  - Small counties are harder to study because the survey sample is
+    proportional to population, and a small county contributes only a
+    small number of surveyed households. This then make it noiser as
+    outliers of higher or lower income will shift the median a lot more
+    then in a larger county. This gives a large standard error and wide
+    confidence intervals.
 
 # Going Further
 

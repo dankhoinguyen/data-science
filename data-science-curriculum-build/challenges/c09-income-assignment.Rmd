@@ -1,6 +1,6 @@
 ---
 title: "US Income"
-author: "(Your name here)"
+author: "Dan Khoi Nguyen"
 date: 202X-XX-XX
 output:
   github_document:
@@ -50,7 +50,7 @@ library(tidyverse)
 
 ```{r q1-task}
 ## TODO: Give the filename for your copy of Table B01003
-filename_pop <- NA_character_
+filename_pop <- "./data/ACSDT5Y2018.B01003_2026-10-15T155952/ACSDT5Y2018.B01003-Data.csv"
 
 ## NOTE: No need to edit
 df_pop <-
@@ -80,7 +80,7 @@ This means that for cases listed as `*****` the US Census Bureau recommends trea
 
 ```{r q2-task}
 ## TODO: Give the filename for your copy of Table S1903
-filename_income <- NA_character_
+filename_income <- "./data/ACSST5Y2018.S1903_2026-11-05T223640/ACSST5Y2018.S1903-Data.csv"
 
 ## NOTE: No need to edit
 df_income <-
@@ -120,7 +120,16 @@ df_q3 <-
     contains("median") & matches("\\d-person families") & !contains("Annotation of")
   ) %>%
   mutate(across(contains("median"), as.numeric)) %>%
-## TODO: Pivot the data, rename the columns
+  pivot_longer(
+    cols = contains("median"),
+    names_to = c(".value", "category"),
+    names_pattern = "(Estimate|Margin of Error)!!.*!!(\\d-person families)"
+  ) %>%
+  rename(
+    geographic_area_name = `Geographic Area Name`,
+    income_estimate = Estimate,
+    income_moe = `Margin of Error`
+  ) %>%
   glimpse()
 ```
 
@@ -151,6 +160,15 @@ $$\text{MOE} = 1.645 \times \text{SE}.$$
 ### __q4__ Convert the margin of error to standard error. Additionally, compute a 99% confidence interval on income, and normalize the standard error to `income_CV = income_SE / income_estimate`. Provide these columns with the names `income_SE, income_lo, income_hi, income_CV`.
 
 ```{r q4-task}
+
+df_q4 <-
+  df_q3 %>%
+  mutate(
+    income_SE = income_moe / 1.645,
+    income_lo = income_estimate - qnorm(0.995) * income_SE,
+    income_hi = income_estimate + qnorm(0.995) * income_SE,
+    income_CV = income_SE / income_estimate
+  )
 
 df_q4
 ```
@@ -208,6 +226,13 @@ One last wrangling step: We need to join the two datasets so we can compare popu
 ```{r q5-task}
 ## TODO: Join df_q4 and df_pop by the appropriate column
 
+df_data <-
+  df_q4 %>%
+  left_join(
+    df_pop %>% select(Geography, population_estimate),
+    by = "Geography"
+  )
+
 df_data
 ```
 
@@ -246,13 +271,14 @@ df_data %>%
 **Observations**:
 
 - Document your observations here.
-  - (Your response here)
-  - (Your response here)
+  - Each point is a median family income estimate
+  - Larger families generally have higher estimated incomes
+  - Counties are ordered by estimate
   - ...
 - Can you confidently distinguish between household incomes in Suffolk county? Why or why not?
-  - (Your response here)
+  - Not fullt because the 2 person estimate is the lowest, but the 3, 4, 5, and 6 person intervals overlap with each other, so we can’t separate them. 
 - Which counties have the widest confidence intervals?
-  - (Your response here)
+  - Nantucket and Dukes
 
 In the next task you'll investigate the relationship between population and uncertainty.
 
@@ -261,14 +287,29 @@ In the next task you'll investigate the relationship between population and unce
 *Hint*: Remember that standard error is a function of *both* variability (e.g. variance) and sample size.
 
 ```{r q7-task}
+
+df_data %>%
+  filter(!is.na(population_estimate), !is.na(income_SE)) %>%
+  ggplot(aes(population_estimate, income_SE)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth() +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~ category) +
+  theme_minimal() +
+  labs(
+    x = "County population",
+    y = "Standard error of median income"
+  )
 ```
 
 **Observations**:
 
 - What *overall* trend do you see between `SE` and population? Why might this trend exist?
-  - (Your response here)
+  - Standard error tends to decrease as county population increases
+  - Standard error depends on the variability in the data and on the sample size, not directly on the population size. A larger population by itself does not make the estimate more precise, but, the ACS surveys a sample that is proportional to the target population, so a county with more people gets more surveyed households. A larger population then leads to a larger ample size n, and a larger n makes the SE smaller.
 - What does this *overall* trend tell you about the relative ease of studying small vs large counties?
-  - (Your response here)
+  - Small counties are harder to study because the survey sample is proportional to population, and a small county contributes only a small number of surveyed households. This then make it noiser as outliers of higher or lower income will shift the median a lot more then in a larger county. This gives a large standard error and wide confidence intervals. 
 
 # Going Further
 <!-- ----------------------------------------------------------------------- -->
@@ -279,11 +320,28 @@ Now it's your turn! You have income data for every county in the United States: 
 
 ```{r q8-task}
 ## TODO: Pose and answer your own question about the data
+
+# Do counties with higher incomes also have more precise estimates, relative to their size
+df_data %>%
+  filter(!is.na(income_CV), !is.na(population_estimate)) %>%
+  ggplot(aes(population_estimate, income_CV)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth() +
+  scale_x_log10() +
+  facet_wrap(~ category) +
+  theme_minimal() +
+  labs(
+    x = "County population",
+    y = "Coefficient of variation (SE / estimate)"
+  )
 ```
 
 **Observations**:
 
 - Document your observations here
+- The coefficient of variation falls as county population grows in every family size group
+- Larger families have higher CVs than 2 person families at the same population with more scatter
+- Median income estimates for small counties, and especially for large families, are much less reliable than for big counties
 
 Ideas:
 
